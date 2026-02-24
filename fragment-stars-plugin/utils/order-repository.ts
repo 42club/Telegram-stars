@@ -83,6 +83,27 @@ export function getOrderByRef(db: Database, refId: string): OrderRecord | null {
   return mapOrderRow(row);
 }
 
+export function getLatestActiveOrderForUser(
+  db: Database,
+  chatId: string,
+  senderId: string,
+): OrderRecord | null {
+  const row = db
+    .prepare(
+      `
+      SELECT *
+      FROM stars_orders
+      WHERE chat_id = ?
+        AND sender_id = ?
+        AND status IN ('pending', 'checking', 'paid')
+      ORDER BY updated_at DESC
+      LIMIT 1
+    `,
+    )
+    .get(String(chatId), String(senderId));
+  return mapOrderRow(row);
+}
+
 export function upsertOrder(db: Database, order: OrderRecord): void {
   const now = new Date().toISOString();
   db.prepare(`

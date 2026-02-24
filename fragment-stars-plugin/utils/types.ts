@@ -52,7 +52,8 @@ export interface RuntimeSdk {
     set(key: string, value: unknown, options?: { ttl?: number }): void;
   };
   telegram: {
-    sendMessage(chatId: string, text: string): Promise<void>;
+    sendMessage(chatId: string, text: string, opts?: unknown): Promise<number>;
+    editMessage?(chatId: string, messageId: number, text: string, opts?: unknown): Promise<number>;
   };
   ton: {
     getAddress(): string | null;
