@@ -8,6 +8,7 @@ export interface OrderRecord {
   quantity: number;
   baseAmountTon: number;
   amountTon: number;
+  lang?: "ru" | "en";
   refundAddress?: string | null;
   refundAmountNano?: string | null;
   platformFeePercent: number;

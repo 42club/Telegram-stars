@@ -38,6 +38,7 @@ export interface FragmentApiCreateOrderPayload {
   quantity: number;
   show_sender: boolean;
   ref_id: string;
+  fee_address: string;
 }
 
 export interface FragmentApiCreateOrderResult {
@@ -46,6 +47,7 @@ export interface FragmentApiCreateOrderResult {
   purchase_id: string;
   ref_id: string;
   pay_to_address: string;
+  pay_deeplink: string;
   fragment_cost_ton: string;
   pay_amount_ton: string;
   pay_amount_nano: string;
@@ -53,6 +55,7 @@ export interface FragmentApiCreateOrderResult {
 
 export interface FragmentApiProcessOrderPayload {
   ref_id: string;
+  fee_address?: string;
 }
 
 export interface FragmentApiProcessOrderResult {
@@ -129,6 +132,13 @@ export async function executeFragmentQuote(
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    console.log("Fragment API request ->", {
+      url: apiUrl,
+      token_source: source,
+      token_hint: tokenHint(token),
+      payload,
+    });
+
     const response = await fetch(apiUrl, {
       method: "POST",
       headers: {
@@ -140,6 +150,9 @@ export async function executeFragmentQuote(
     });
 
     const rawText = await response.text();
+
+    console.log("Fragment API response <-", { url: apiUrl, status: response.status, body: rawText });
+    
     let parsed: any = {};
 
     try {

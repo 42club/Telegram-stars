@@ -21,6 +21,7 @@ export function initSchema(db: Database): void {
       quantity            INTEGER NOT NULL,
       base_amount_ton     REAL NOT NULL DEFAULT 0,
       amount_ton          REAL NOT NULL,
+      lang                TEXT,
       refund_address      TEXT,
       refund_amount_nano  TEXT,
       platform_fee_percent REAL NOT NULL DEFAULT 0,
@@ -37,6 +38,7 @@ export function initSchema(db: Database): void {
   `);
 
   ensureColumn(db, "stars_orders", "base_amount_ton", "REAL NOT NULL DEFAULT 0");
+  ensureColumn(db, "stars_orders", "lang", "TEXT");
   ensureColumn(db, "stars_orders", "refund_address", "TEXT");
   ensureColumn(db, "stars_orders", "refund_amount_nano", "TEXT");
   ensureColumn(db, "stars_orders", "platform_fee_percent", "REAL NOT NULL DEFAULT 0");
@@ -63,6 +65,7 @@ function mapOrderRow(row: any): OrderRecord | null {
     quantity: Number(row.quantity),
     baseAmountTon: Number(row.base_amount_ton),
     amountTon: Number(row.amount_ton),
+    lang: (row.lang === "en" ? "en" : row.lang === "ru" ? "ru" : null) || undefined,
     refundAddress: row.refund_address || null,
     refundAmountNano: row.refund_amount_nano || null,
     platformFeePercent: Number(row.platform_fee_percent),
@@ -109,10 +112,11 @@ export function upsertOrder(db: Database, order: OrderRecord): void {
   db.prepare(`
       INSERT INTO stars_orders (
         ref_id, chat_id, sender_id, username, quantity, base_amount_ton, amount_ton,
+        lang,
         refund_address, refund_amount_nano,
         platform_fee_percent, fragment_fee_percent, show_sender, status,
         payment_tx, payment_from, fragment_order_json, error, created_at, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(ref_id) DO UPDATE SET
         chat_id = excluded.chat_id,
         sender_id = excluded.sender_id,
@@ -120,6 +124,7 @@ export function upsertOrder(db: Database, order: OrderRecord): void {
         quantity = excluded.quantity,
         base_amount_ton = excluded.base_amount_ton,
         amount_ton = excluded.amount_ton,
+        lang = excluded.lang,
         refund_address = excluded.refund_address,
         refund_amount_nano = excluded.refund_amount_nano,
         platform_fee_percent = excluded.platform_fee_percent,
@@ -139,6 +144,7 @@ export function upsertOrder(db: Database, order: OrderRecord): void {
     Number(order.quantity),
     Number(order.baseAmountTon || order.amountTon),
     Number(order.amountTon),
+    order.lang || null,
     order.refundAddress || null,
     order.refundAmountNano || null,
     Number(order.platformFeePercent || 0),
